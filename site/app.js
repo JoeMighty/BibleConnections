@@ -827,7 +827,7 @@
     else { ctx.fillStyle = pal.bg; ctx.fillRect(0, 0, W, H); }
     if (!N) return;
 
-    const dim = !!state.focus || state.selected >= 0 || state.mode === 'journey' || state.mode === 'plan' || (state.mode === 'game' && state.game?.answered != null) || (state.mode === 'path' && !!state.path?.edges) || (state.mode === 'chain' && !!state.chain);
+    const dim = !!state.focus || state.selected >= 0 || state.mode === 'journey' || state.mode === 'plan' || (state.mode === 'game' && state.game?.answered != null) || (state.mode === 'daily' && !!state.daily?.result) || (state.mode === 'path' && !!state.path?.edges) || (state.mode === 'chain' && !!state.chain);
     const nb = state.colorMode === 'category' ? catKeys.length : BUCKETS;
     const zoom = view.k / view.fitK;
     let alpha = Math.min(0.9, Math.max(0.05, 22 / Math.sqrt(Math.max(1, filtered.length)) * Math.sqrt(zoom)));
@@ -979,6 +979,7 @@
       for (const it of planDays(plan)[state.plan.day].items) highlightPair(ctx, it.a, it.b);
     }
     if (state.mode === 'game' && state.game && state.game.answered !== null) highlightPair(ctx, F[state.game.i], T[state.game.i]);
+    if (state.mode === 'daily' && state.daily?.result && state.daily.q) highlightPair(ctx, F[state.daily.q.i], T[state.daily.q.i]);
     if (state.mode === 'path' && state.path && state.path.edges) {
       const edges = state.path.edges.slice(0, state.path.shown);
       edges.forEach(e => highlightPair(ctx, e.a, e.b));
@@ -1520,6 +1521,7 @@
     else if (state.mode === 'people') [title, html] = peopleHTML();
     else if (state.mode === 'topics') [title, html] = topicsHTML();
     else if (state.mode === 'game') [title, html] = gameHTML();
+    else if (state.mode === 'daily') [title, html] = dailyHTML();
     else if (state.mode === 'wordstudy') [title, html] = wordStudyHTML();
     else if (state.mode === 'notes') [title, html] = notesHTML();
     else if (state.mode === 'places') [title, html] = placesHTML();
@@ -1670,6 +1672,7 @@
     for (const [label, list] of groups) if (list.length) html += `<h3>${label}</h3><ul class="journey-list">${list.map(([j, n]) => card(j, n)).join('')}</ul>`;
     html += `<h3>${esc(tr('For groups and churches'))}</h3>` + rowsHTML([
       ['data-action="mode" data-mode="game"', 'Guess the connection', 'A quick quiz for you or your small group.', ''],
+      ['data-action="daily"', 'Daily challenge', 'One question a day, the same for everyone.', ''],
       ['data-action="mode" data-mode="church"', 'Church page', 'Put your sermon series on your church website, with this week\'s passage first.', ''],
       ['data-action="poster"', 'Print a poster', 'Download the whole map as a high-resolution image for printing.', ''],
       [`href="${withLangLink('churches.html')}"`, 'All the tools for churches', '', ''],
@@ -2013,6 +2016,8 @@
     box.innerHTML = html;
   }
   function renderLandingRecent() {
+    const daily = $('landingDaily');
+    if (daily) { daily.hidden = !N; if (N) daily.innerHTML = landingDailyHTML(); }
     // Continue: where you just were, or the last thing you looked at
     const cont = lastPlace || store.get('recent', [])[0], row = $('continueRow');
     row.hidden = !cont;
@@ -2472,20 +2477,26 @@
   }
 
   // ---------- Guess the connection ----------
-  function newQuestion() {
+  // one question about connection i: which passage links to one side, with two wrong choices from other books.
+  // rnd is Math.random for the game, or a seeded generator so the daily challenge is the same for everyone.
+  function buildQuestion(i, rnd = Math.random) {
     if (!notedList) connectionOfTheDay();
-    const pick = () => notedList[Math.floor(Math.random() * notedList.length)];
-    const i = pick(), flip = Math.random() < 0.5;
+    const pick = () => notedList[Math.floor(rnd() * notedList.length)];
+    const flip = rnd() < 0.5;
     const a = flip ? T[i] : F[i], correct = flip ? F[i] : T[i];
     const options = [correct], books = new Set([verseBook[correct], verseBook[a]]);
     let guard = 0;
     while (options.length < 3 && guard++ < 200) {
-      const j = pick(), v = Math.random() < 0.5 ? F[j] : T[j];
+      const j = pick(), v = rnd() < 0.5 ? F[j] : T[j];
       if (books.has(verseBook[v]) || options.includes(v)) continue;
       books.add(verseBook[v]); options.push(v);
     }
-    options.sort(() => Math.random() - 0.5);
-    state.game = { i, a, correct, options, answered: null };
+    for (let k = options.length - 1; k > 0; k--) { const m = Math.floor(rnd() * (k + 1)); [options[k], options[m]] = [options[m], options[k]]; }
+    return { i, a, correct, options };
+  }
+  function newQuestion() {
+    if (!notedList) connectionOfTheDay();
+    state.game = { ...buildQuestion(notedList[Math.floor(Math.random() * notedList.length)]), answered: null };
   }
   function gameHTML() {
     if (!state.game) newQuestion();
@@ -2519,6 +2530,125 @@
     drawBase(); renderPanel();
     zoomToPair(F[g.i], T[g.i]);
     el.panelBody.querySelector('.result')?.focus?.();
+  }
+
+
+  // ---------- Daily challenge: one Guess the connection question a day, the same for everyone ----------
+  const dateKey = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const keyDate = (k) => new Date(k + 'T12:00:00');
+  const validKey = (k) => typeof k === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(k) && !isNaN(keyDate(k)) && dateKey(keyDate(k)) === k;
+  // the day number from the date alone (not the time zone), so everyone on that date gets the same question
+  const utcDay = (k) => { const [y, m, d] = k.split('-').map(Number); return Date.UTC(y, m - 1, d) / 86400000; };
+  function seeded(a) {
+    return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  }
+  function dailyIndex(key) {
+    if (!notedList) connectionOfTheDay();
+    const L = notedList.length;
+    if (!L) return -1;
+    const day = utcDay(key);
+    // never the connection of the day
+    const avoid = new Set([notedList[(Math.imul(day, 2654435761) >>> 0) % L]]);
+    if (key === dateKey(today())) avoid.add(connectionOfTheDay());
+    let h = Math.imul(day ^ 0x3c6ef372, 0x85ebca6b); h ^= h >>> 13; h = Math.imul(h, 0xc2b2ae35); h ^= h >>> 16;
+    let k = (h >>> 0) % L;
+    while (avoid.has(notedList[k]) && L > avoid.size) k = (k + 1) % L;
+    return notedList[k];
+  }
+  function makeDaily(key) {
+    const tk = dateKey(today());
+    if (!validKey(key)) key = tk;
+    if (key > tk) return { key, future: true, q: null, result: null };   // a day that has not come yet cannot be answered
+    const i = dailyIndex(key);
+    return { key, future: false, q: i < 0 ? null : buildQuestion(i, seeded(utcDay(key) * 31 + 7)), result: store.get('daily', {})[key] || null };
+  }
+  function dailyStreak() {
+    const res = store.get('daily', {}), d = today();
+    if (!res[dateKey(d)]) d.setDate(d.getDate() - 1);
+    let n = 0;
+    while (res[dateKey(d)] && res[dateKey(d)].correct) { n++; d.setDate(d.getDate() - 1); }
+    return n;
+  }
+  const dailyWhen = (k, long = true) => keyDate(k).toLocaleDateString(LANGS[LANG].locale, long ? { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' } : { day: 'numeric', month: 'long' });
+  function openDaily(key, { push = true } = {}) {
+    state.daily = makeDaily(key);
+    track('daily');
+    if (push) setMode('daily');
+    else { state.mode = 'daily'; state.selected = -1; updateNav(); drawBase(); renderPanel(); }
+    const d = state.daily;
+    if (d.result && d.q) zoomToPair(F[d.q.i], T[d.q.i]);
+  }
+  function dailyHTML() {
+    if (!state.daily) state.daily = makeDaily();
+    const d = state.daily, isToday = d.key === dateKey(today());
+    let html = `<p class="step-count">${esc(dailyWhen(d.key))}</p>`;
+    const todayBtn = isToday ? '' : '<button type="button" class="btn" data-action="dailyToday">Today\'s challenge</button>';
+    if (d.future || !d.q) {
+      html += `<p class="result">${esc(tr('This challenge is not open yet. Each question opens on its own day.'))}</p><div class="actions">${todayBtn}</div>`;
+      return ['Daily challenge', html];
+    }
+    const g = d.q, r = d.result;
+    if (!r) html += `<p class="muted">${esc(tr('One question a day, the same for everyone. You have one try.'))}</p>`;
+    html += `<p>Which passage is linked to <strong>${esc(refLabel(g.a))}</strong>? Read it first if you like.</p>
+      <div class="actions tight">${readBoth(g.a, `Read ${esc(refLabel(g.a))}`)}</div>
+      <ul class="answer-list" aria-label="Answers">`;
+    for (const v of g.options) {
+      const st = !r ? '' : v === g.correct ? ' correct' : v === r.v ? ' wrong' : '';
+      html += `<li><button type="button" class="answer${st}" data-action="dailyAnswer" data-v="${v}" ${r ? 'disabled' : ''}>${esc(refLabel(v))}${st === ' correct' ? '<span class="sr-only"> (correct answer)</span>' : st === ' wrong' ? '<span class="sr-only"> (your answer)</span>' : ''}</button></li>`;
+    }
+    html += '</ul>';
+    if (r) {
+      const i = g.i, n = noteMap.get(i), streak = dailyStreak();
+      html += `<p class="result ${r.correct ? 'ok' : 'no'}">${r.correct ? 'Correct.' : `Not quite. The answer is ${esc(refLabel(g.correct))}.`}</p>
+        <p class="cotd-refs">${esc(refLabel(F[i]))} <span aria-hidden="true">↔</span><span class="sr-only"> and </span> ${esc(refLabel(T[i], E[i]))}</p>
+        ${n ? `<div class="note"><p class="note-head"><span class="tag">${esc(n.type)}</span> Why it connects</p><p${LANG !== 'en' ? ' lang="en"' : ''}>${esc(n.text)}</p>${LANG !== 'en' ? '<p class="hint">Note available in English only.</p>' : ''}</div>` : ''}
+        <div class="actions tight">${ext(bibleUrl(F[i]), `Read ${esc(refLabel(F[i]))}`)}${ext(bibleUrl(T[i], E[i]), `Read ${esc(refLabel(T[i], E[i]))}`)}</div>
+        <div class="actions"><button type="button" class="btn" data-action="dailyShare">Share your result</button><button type="button" class="btn ghost" data-action="gotoRef" data-ref="${i}">See it on the map</button></div>
+        ${streak >= 2 ? `<p class="daily-streak">${esc(tr(`${streak.toLocaleString(LANGS[LANG].locale)} days in a row`))}</p>` : ''}
+        ${isToday ? `<p class="muted">${esc(tr('Come back tomorrow for a new question.'))}</p>` : `<div class="actions">${todayBtn}</div>`}`;
+    }
+    html += `<div class="actions"><button type="button" class="btn ghost small" data-action="mode" data-mode="game">Guess the connection</button></div>`;
+    return ['Daily challenge', html];
+  }
+  function answerDaily(v) {
+    const d = state.daily;
+    if (!d || !d.q || d.future || d.result) return;
+    const all = store.get('daily', {});
+    if (!all[d.key]) {
+      all[d.key] = { correct: v === d.q.correct, tries: 1, v };
+      store.set('daily', all);
+      track('daily/answer', all[d.key].correct ? 'correct' : 'wrong');
+    }
+    d.result = all[d.key];
+    drawBase(); renderPanel();
+    zoomToPair(F[d.q.i], T[d.q.i]);
+    announce(d.result.correct ? 'Correct.' : `Not quite. The answer is ${refLabel(d.q.correct)}.`);
+    el.panelBody.querySelector('[data-action=dailyShare]')?.focus();
+  }
+  // a short result with no answer in it, so friends can still try
+  function dailyShareText() {
+    const d = state.daily, when = dailyWhen(d.key, false);
+    const line = tr(d.result && d.result.correct ? `Bible Connections daily challenge, ${when}: got it first time.` : `Bible Connections daily challenge, ${when}: not this time, but I learned a new connection.`);
+    const url = `bibleconnections.app/?daily=${d.key}${LANG !== 'en' ? '&lang=' + LANG : ''}`;
+    return { line, url, text: `${line} ${url}` };
+  }
+  async function shareDaily(btn) {
+    if (!state.daily || !state.daily.result) return;
+    const s = dailyShareText();
+    track('daily/share');
+    if (navigator.share && matchMedia('(pointer: coarse)').matches) {
+      try { await navigator.share({ title: 'Bible Connections', text: s.line, url: 'https://' + s.url }); return; } catch (e) { if (e && e.name === 'AbortError') return; }
+    }
+    await copyText(s.text);
+    confirmBtn(btn, tr('Copied'));
+  }
+  function landingDailyHTML() {
+    const k = dateKey(today()), r = store.get('daily', {})[k], streak = dailyStreak();
+    return `<div class="cotd"><p class="eyebrow" id="dailyTitle">${esc(tr('Today\'s challenge'))}</p>
+      <p class="cotd-refs">${esc(tr('Guess the connection'))}</p>
+      <p>${esc(tr(r ? 'Done for today. Come back tomorrow for a new question.' : 'One question a day, the same for everyone. Try it alone or share it with your group.'))}</p>
+      ${streak >= 2 ? `<p class="daily-streak">${esc(tr(`${streak.toLocaleString(LANGS[LANG].locale)} days in a row`))}</p>` : ''}
+      <div class="actions tight"><button type="button" class="btn small" data-start="daily">${esc(tr(r ? 'See the answer' : 'Start the challenge'))}</button></div></div>`;
   }
 
   // ---------- QR code ----------
@@ -3627,7 +3757,7 @@
 
 
   // ---------- Back up and restore everything kept on this device ----------
-  const BACKUP_KEYS = ['notes', 'saved', 'recent', 'collections', 'plans', 'game', 'appearance', 'contrast', 'kids', 'textsize', 'readable', 'version', 'version2', 'lang', 'hiddenLinks', 'explored', 'planDays'];
+  const BACKUP_KEYS = ['notes', 'saved', 'recent', 'collections', 'plans', 'game', 'daily', 'appearance', 'contrast', 'kids', 'textsize', 'readable', 'version', 'version2', 'lang', 'hiddenLinks', 'explored', 'planDays'];
   $('backupBtn').addEventListener('click', () => {
     const data = {};
     for (const k of BACKUP_KEYS) { const v = store.get(k, undefined); if (v !== undefined) data[k] = v; }
@@ -3669,6 +3799,11 @@
     if (Array.isArray(data.planDays)) {
       const days = new Set([...planDayLog(), ...data.planDays.filter(isYmd)]);
       store.set('planDays', [...days].sort().slice(-1000));
+    }
+    if (data.daily && typeof data.daily === 'object') {
+      const cur = store.get('daily', {});
+      for (const [k, r] of Object.entries(data.daily)) if (validKey(k) && r && typeof r === 'object' && !cur[k]) { cur[k] = { correct: !!r.correct, tries: 1, v: Number.isInteger(r.v) ? r.v : -1 }; n++; }
+      store.set('daily', cur);
     }
     if (Array.isArray(data.hiddenLinks)) {
       const cur = myHidden(), seen = new Set(cur.map(x => x.join('_')));
@@ -4674,6 +4809,9 @@
     }
     else if (a === 'entity') { openEntity(btn.dataset.type, btn.dataset.id).then(focusPanelHeading); }
     else if (a === 'answer') answerQuestion(+btn.dataset.v);
+    else if (a === 'daily' || a === 'dailyToday') { openDaily(); focusPanelHeading(); }
+    else if (a === 'dailyAnswer') answerDaily(+btn.dataset.v);
+    else if (a === 'dailyShare') shareDaily(btn);
     else if (a === 'nextQuestion') { newQuestion(); drawBase(); renderPanel(); el.panelBody.querySelector('.answer')?.focus(); }
     else if (a === 'resetGame') { store.set('game', { right: 0, total: 0, streak: 0, best: 0 }); renderPanel(); announce('Score reset.'); }
     else if (a === 'gotoRef') { if (btn.dataset.cotd) track('cotd'); selectRef(+btn.dataset.ref, { zoom: true }); focusPanelHeading(); }
@@ -4779,7 +4917,7 @@
   // the five sections, and which views belong to each one
   const SECTIONS = {
     explore: ['explore', 'places', 'route', 'people', 'topics', 'timeline', 'prophecy', 'chain'],
-    journeys: ['journeys', 'journey', 'plans', 'plan', 'game', 'church', 'series'],
+    journeys: ['journeys', 'journey', 'plans', 'plan', 'game', 'daily', 'church', 'series'],
     study: ['study', 'wordstudy', 'path', 'shared', 'insights'],
     library: ['library', 'notes', 'collections', 'collection'],
     more: ['more'],
@@ -5292,6 +5430,7 @@
     else if (btn.dataset.start === 'series') { hideLanding(); setMode('series'); }
     else if (['study', 'wordstudy', 'plans'].includes(btn.dataset.start)) { hideLanding(); setMode(btn.dataset.start); }
     else if (btn.dataset.start === 'surprise') { hideLanding(); surprise(); }
+    else if (btn.dataset.start === 'daily') { hideLanding(); openDaily(); }
     else if (btn.dataset.feel) { hideLanding(); track('feeling/' + btn.dataset.feel); openEntity('topic', btn.dataset.feel).then(focusPanelHeading); }
     else if (btn.dataset.start === 'passage') { hideLanding(); el.search.value = 'John 3:16'; runSearch(); focusPanelHeading(); }
     else if (btn.dataset.theme) {
@@ -5431,6 +5570,7 @@
       else if (state.mode === 'collection' && state.collection) p.set('collection', encodeCollection(state.collection));
       else if (state.mode === 'chain' && state.chain) p.set('prophecy', state.chain.id);
       else if (state.mode === 'route' && state.route) p.set('route', state.route);
+      else if (state.mode === 'daily' && state.daily) p.set('daily', state.daily.key === dateKey(today()) ? '' : state.daily.key);
       else if (['journeys', 'insights', 'series', 'path', 'study', 'plans', 'people', 'topics', 'game', 'wordstudy', 'collections', 'notes', 'places', 'shared', 'timeline', 'prophecy', 'church', 'library', 'more'].includes(state.mode)) p.set('view', state.mode);
       else {
         if (state.focus) {
@@ -5441,7 +5581,7 @@
       }
       if (state.stage === 'places' && !['places', 'route'].includes(state.mode)) p.set('stage', 'places');
       if (![...p.keys()].filter(k => k !== 'lang' && k !== 'embed' && k !== 'colors').length) p.set('view', 'map');
-      url = `?${p}`;
+      url = `?${p}`.replace(/([?&]daily)=(?=&|$)/, '$1');
     }
     renderContext();
     const current = location.search || location.pathname;
@@ -5491,6 +5631,7 @@
     if (p.get('poster') && !$('posterDialog').open) setTimeout(() => $('posterDialog').showModal(), 0);
     if (p.get('search')) { setTimeout(() => { document.body.classList.add('search-open'); if (isPhone()) setSheet('full'); el.search.focus(); }, 0); return; }
     if (p.get('route')) { await openRoute(p.get('route'), { push: false }); return; }
+    if (p.has('daily')) { openDaily(p.get('daily'), { push: false }); return; }
     const jn = JOURNEYS.findIndex(j => j.id === p.get('journey'));
     if (jn >= 0) { startJourney(jn, Math.min(journeySteps[jn].length, Math.max(1, +p.get('step') || 1)) - 1); return; }
     if (p.get('plan')) { openPlan(p.get('plan'), (+p.get('day') || 1) - 1, { push: false }); return; }

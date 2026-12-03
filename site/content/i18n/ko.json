@@ -1043,12 +1043,23 @@
     "You have explored 1 connection": "연결 1개를 살펴봤어요",
     "Connections you have opened are marked with a check, so you can spot the ones still waiting.": "열어 본 연결에는 체크 표시가 붙어서, 아직 살펴보지 않은 연결을 쉽게 찾을 수 있어요.",
     "Clear explored marks": "살펴본 표시 지우기",
-    "Explored marks cleared.": "살펴본 표시를 지웠어요."
+    "Explored marks cleared.": "살펴본 표시를 지웠어요.",
+    "Daily challenge": "매일 도전",
+    "One question a day, the same for everyone.": "하루에 한 문제, 모두에게 같은 문제예요.",
+    "Today's challenge": "오늘의 도전",
+    "This challenge is not open yet. Each question opens on its own day.": "이 도전은 아직 열리지 않았어요. 문제는 그날이 되어야 열려요.",
+    "One question a day, the same for everyone. You have one try.": "하루에 한 문제, 모두에게 같은 문제예요. 기회는 한 번뿐이에요.",
+    "Share your result": "결과 공유하기",
+    "Come back tomorrow for a new question.": "내일 새 문제로 다시 와 주세요.",
+    "Done for today. Come back tomorrow for a new question.": "오늘은 끝났어요. 내일 새 문제로 다시 와 주세요.",
+    "One question a day, the same for everyone. Try it alone or share it with your group.": "하루에 한 문제, 모두에게 같은 문제예요. 혼자 풀어 보거나 소그룹과 함께 나눠 보세요.",
+    "See the answer": "정답 보기",
+    "Start the challenge": "도전 시작하기"
   },
   "patterns": {
+    "Your best: {n} days in a row": "최고 기록: {n}일 연속",
     "You have explored {n} of {m}": "{m}개 중 {n}개를 살펴봤어요",
     "You have explored {n} connections": "연결 {n}개를 살펴봤어요",
-    "Your best: {n} days in a row": "최고 기록: {n}일 연속",
     "{n} days in a row": "{n}일 연속",
     "Showing {a} of {b} connections": "연결 {b}개 중 {a}개 표시",
     "{a} connections across {b} verses": "구절 {b}개에 걸친 연결 {a}개",
@@ -1173,7 +1184,9 @@
     "Day {d} of {n}": "{n}일 중 {d}일째",
     "Take the {x} journey": "{x} 여정 떠나기",
     "{n} of {m}": "{n} / {m}",
-    "{n} steps": "{n}단계"
+    "{n} steps": "{n}단계",
+    "Bible Connections daily challenge, {d}: got it first time.": "Bible Connections 매일 도전, {d}: 한 번에 맞혔어요.",
+    "Bible Connections daily challenge, {d}: not this time, but I learned a new connection.": "Bible Connections 매일 도전, {d}: 이번에는 놓쳤지만 새로운 연결을 배웠어요."
   },
   "pages": {
     "handout": {

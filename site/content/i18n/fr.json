@@ -1043,12 +1043,23 @@
     "You have explored 1 connection": "Tu as exploré 1 connexion",
     "Connections you have opened are marked with a check, so you can spot the ones still waiting.": "Les connexions que tu as ouvertes portent une coche, pour repérer celles qui t’attendent encore.",
     "Clear explored marks": "Effacer les marques d’exploration",
-    "Explored marks cleared.": "Marques d’exploration effacées."
+    "Explored marks cleared.": "Marques d’exploration effacées.",
+    "Daily challenge": "Défi du jour",
+    "One question a day, the same for everyone.": "Une question par jour, la même pour tout le monde.",
+    "Today's challenge": "Le défi d’aujourd’hui",
+    "This challenge is not open yet. Each question opens on its own day.": "Ce défi n’est pas encore ouvert. Chaque question s’ouvre le jour venu.",
+    "One question a day, the same for everyone. You have one try.": "Une question par jour, la même pour tout le monde. Tu as un seul essai.",
+    "Share your result": "Partager ton résultat",
+    "Come back tomorrow for a new question.": "Reviens demain pour une nouvelle question.",
+    "Done for today. Come back tomorrow for a new question.": "C’est fait pour aujourd’hui. Reviens demain pour une nouvelle question.",
+    "One question a day, the same for everyone. Try it alone or share it with your group.": "Une question par jour, la même pour tout le monde. Essaie seul ou partage-la avec ton groupe.",
+    "See the answer": "Voir la réponse",
+    "Start the challenge": "Commencer le défi"
   },
   "patterns": {
+    "Your best: {n} days in a row": "Ton record : {n} jours d’affilée",
     "You have explored {n} of {m}": "Tu as exploré {n} sur {m}",
     "You have explored {n} connections": "Tu as exploré {n} connexions",
-    "Your best: {n} days in a row": "Ton record : {n} jours d’affilée",
     "{n} days in a row": "{n} jours d’affilée",
     "Showing {a} of {b} connections": "{a} connexions affichées sur {b}",
     "{a} connections across {b} verses": "{a} connexions sur {b} versets",
@@ -1173,7 +1184,9 @@
     "Day {d} of {n}": "Jour {d} sur {n}",
     "Take the {x} journey": "Suivre le parcours {x}",
     "{n} of {m}": "{n} sur {m}",
-    "{n} steps": "{n} étapes"
+    "{n} steps": "{n} étapes",
+    "Bible Connections daily challenge, {d}: got it first time.": "Défi du jour Bible Connections, {d} : j’ai trouvé du premier coup.",
+    "Bible Connections daily challenge, {d}: not this time, but I learned a new connection.": "Défi du jour Bible Connections, {d} : pas cette fois, mais j’ai découvert un nouveau lien."
   },
   "pages": {
     "handout": {

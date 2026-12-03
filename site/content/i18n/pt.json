@@ -1043,12 +1043,23 @@
     "You have explored 1 connection": "Você explorou 1 conexão",
     "Connections you have opened are marked with a check, so you can spot the ones still waiting.": "As conexões que você abriu ficam marcadas, para você ver quais ainda esperam por você.",
     "Clear explored marks": "Limpar as marcas de exploradas",
-    "Explored marks cleared.": "Marcas de exploradas limpas."
+    "Explored marks cleared.": "Marcas de exploradas limpas.",
+    "Daily challenge": "Desafio diário",
+    "One question a day, the same for everyone.": "Uma pergunta por dia, a mesma para todos.",
+    "Today's challenge": "O desafio de hoje",
+    "This challenge is not open yet. Each question opens on its own day.": "Este desafio ainda não está aberto. Cada pergunta abre no seu dia.",
+    "One question a day, the same for everyone. You have one try.": "Uma pergunta por dia, a mesma para todos. Você tem uma única tentativa.",
+    "Share your result": "Compartilhar seu resultado",
+    "Come back tomorrow for a new question.": "Volte amanhã para uma nova pergunta.",
+    "Done for today. Come back tomorrow for a new question.": "Pronto por hoje. Volte amanhã para uma nova pergunta.",
+    "One question a day, the same for everyone. Try it alone or share it with your group.": "Uma pergunta por dia, a mesma para todos. Tente sozinho ou compartilhe com seu grupo.",
+    "See the answer": "Ver a resposta",
+    "Start the challenge": "Começar o desafio"
   },
   "patterns": {
+    "Your best: {n} days in a row": "Sua melhor sequência: {n} dias seguidos",
     "You have explored {n} of {m}": "Você explorou {n} de {m}",
     "You have explored {n} connections": "Você explorou {n} conexões",
-    "Your best: {n} days in a row": "Sua melhor sequência: {n} dias seguidos",
     "{n} days in a row": "{n} dias seguidos",
     "Showing {a} of {b} connections": "Mostrando {a} de {b} conexões",
     "{a} connections across {b} verses": "{a} conexões em {b} versículos",
@@ -1173,7 +1184,9 @@
     "Day {d} of {n}": "Dia {d} de {n}",
     "Take the {x} journey": "Fazer a jornada de {x}",
     "{n} of {m}": "{n} de {m}",
-    "{n} steps": "{n} passos"
+    "{n} steps": "{n} passos",
+    "Bible Connections daily challenge, {d}: got it first time.": "Desafio diário do Bible Connections, {d}: acertei de primeira.",
+    "Bible Connections daily challenge, {d}: not this time, but I learned a new connection.": "Desafio diário do Bible Connections, {d}: não desta vez, mas aprendi uma nova conexão."
   },
   "pages": {
     "handout": {
