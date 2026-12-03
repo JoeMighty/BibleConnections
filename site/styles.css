@@ -473,6 +473,20 @@ input.switch:checked::after { transform: translateX(20px); }
 .qr-image { background: #fff; border-radius: var(--radius); padding: 12px; width: min(280px, 80vw); margin: 8px auto; }
 .qr-image svg { display: block; width: 100%; height: auto; }
 .qr-url { word-break: break-all; }
+/* Christmas share cards: a preview of each size with its own buttons */
+dialog.card-dialog { max-width: min(720px, calc(100vw - 32px)); }
+.card-previews { display: flex; gap: 16px; align-items: flex-start; justify-content: center; margin: 16px 0 4px; }
+.card-preview { margin: 0; display: flex; flex-direction: column; align-items: center; min-width: 0; }
+.card-preview img { display: block; height: min(34vh, 300px); width: auto; max-width: 100%; object-fit: contain; background: #000; border-radius: 10px; border: 0.5px solid var(--separator); }
+.card-preview img:not([src]) { aspect-ratio: 1080 / 1080; }
+.card-preview img#cardImgStory:not([src]) { aspect-ratio: 1080 / 1920; }
+.card-preview figcaption { margin-top: 8px; font-weight: 600; text-align: center; }
+.card-preview .actions { justify-content: center; margin: 8px 0 0; }
+@media (max-width: 520px) {
+  .card-previews { gap: 10px; }
+  .card-preview img { height: min(28vh, 220px); }
+  .card-preview .actions { flex-direction: column; align-items: stretch; width: 100%; }
+}
 textarea {
   width: 100%; font: 13px/1.4 ui-monospace, "SF Mono", Menlo, Consolas, monospace; color: var(--text);
   background: var(--surface-2); border: 0.5px solid var(--separator); border-radius: var(--radius-s); padding: 12px;

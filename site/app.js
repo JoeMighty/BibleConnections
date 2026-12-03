@@ -1998,7 +1998,8 @@
           <h3 class="series-name" id="seasonTitle">${esc(loc(d, 'title'))}</h3><p>${esc(loc(d, 'note'))}</p>
           <div class="actions"><button type="button" class="btn" data-season-plan="${esc(plan.id)}" data-day="${day}">Open today's reading</button>
           ${jn >= 0 ? `<button type="button" class="btn ghost" data-season-journey="${jn}">Take the ${esc(tr(info.name))} journey</button>` : ''}</div>
-          ${s.season === 'advent' ? seasonLinks(day >= plan.days.length - 1 ? 'christmas' : 'advent') : seasonLinks(s.season)}`;
+          ${s.season === 'advent' ? seasonLinks(day >= plan.days.length - 1 ? 'christmas' : 'advent') : seasonLinks(s.season)}
+          ${s.season === 'advent' || s.season === 'christmas' ? `<p class="season-share"><a href="${esc(withLangLink('./?card=christmas'))}" data-card="christmas">${esc(tr('Share a Christmas card'))}</a></p>` : ''}`;
       }
     } else {
       // nothing in season today: mention the next season if it starts within three weeks
@@ -4520,6 +4521,145 @@
     announce('Story image saved.');
   }
 
+  // ---------- Christmas share cards (square for posts, tall for stories) ----------
+  // The Bible's arcs drawn faintly, as on the map, with the Christmas connections lit. Only references,
+  // the site's own words and the address are drawn: never any Bible translation text.
+  const CARD_REFS = [['Isa.9.6', 'Luke.2.11'], ['Mic.5.2', 'Matt.2.6'], ['Isa.7.14', 'Matt.1.23'], ['Isa.9.2', 'Matt.4.16'], ['Isa.60.3', 'Matt.2.2'], ['Gen.1.1', 'John.1.1']];
+  const CARD_SIZES = { square: [1080, 1080], story: [1080, 1920] };
+  const CARD_FILES = { square: 'christmas-card-square.png', story: 'christmas-card-story.png' };
+  const cardBlobs = {};
+  // the lit arcs: the references on the card, the Christmas journey and the twelve days of Christmas plan
+  function cardPairs() {
+    const j = JOURNEYS.find(x => x.id === 'christmas'), p = PLANS.find(x => x.season === 'christmas');
+    const seen = new Set(), out = [];
+    for (const [a, b] of [...CARD_REFS, ...(j ? j.steps : []).map(s => [s.a, s.b]), ...(p ? p.days : []).map(d => [d.a, d.b])]) {
+      const va = osisToIndex(a), vb = osisToIndex(b);
+      if (va < 0 || vb < 0 || seen.has(va + '-' + vb)) continue;
+      seen.add(va + '-' + vb); out.push([va, vb]);
+    }
+    return out;
+  }
+  async function drawChristmasCard(kind) {
+    const [W, H] = CARD_SIZES[kind], tall = kind === 'story', P = PALETTES.dark;
+    const c = document.createElement('canvas');
+    c.width = W; c.height = H;
+    const ctx = c.getContext('2d');
+    const sys = '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif';
+    const head = (w, s) => `${w} ${s}px "Bricolage Grotesque", ${sys}`, body = (w, s) => `${w} ${s}px ${sys}`;
+    ctx.fillStyle = P.bg; ctx.fillRect(0, 0, W, H);
+    // the whole Bible along the line, in Bible order, coloured by distance as on the map (dark appearance)
+    const m = 60, base = tall ? 1160 : 730, X = (v) => m + (v + 0.5) / TOTAL * (W - 2 * m);
+    const wasLight = isLight; isLight = false;
+    const cols = Array.from({ length: BUCKETS }, (_, b) => ARC_STYLES.rainbow.color(b / (BUCKETS - 1)));
+    isLight = wasLight;
+    const bucket = (a, b) => Math.min(BUCKETS - 1, Math.floor(Math.sqrt(Math.abs(b - a) / TOTAL) * BUCKETS));
+    const paths = Array.from({ length: BUCKETS }, () => new Path2D());
+    let count = 0;
+    for (let i = 0; i < N; i++) {
+      if (V[i] < DEFAULT_VOTES) continue;
+      const a = X(F[i]), b = X(T[i]), r = Math.abs(b - a) / 2;
+      if (r < 0.5) continue;
+      const path = paths[bucket(F[i], T[i])];
+      path.moveTo(Math.max(a, b), base); path.arc((a + b) / 2, base, r, 0, Math.PI, true);
+      count++;
+    }
+    ctx.lineWidth = 1;
+    ctx.globalAlpha = Math.min(0.2, 2.6 / Math.sqrt(Math.max(1, count)));
+    for (let b = BUCKETS - 1; b >= 0; b--) { ctx.strokeStyle = cols[b]; ctx.stroke(paths[b]); }
+    ctx.globalAlpha = 1;
+    ctx.strokeStyle = P.line; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(m, base); ctx.lineTo(W - m, base); ctx.stroke();
+    // the Christmas connections, lit
+    const lit = cardPairs();
+    ctx.lineCap = 'round';
+    for (const [va, vb] of lit) {
+      const a = X(va), b = X(vb), r = Math.abs(b - a) / 2;
+      ctx.strokeStyle = ctx.shadowColor = cols[bucket(va, vb)];
+      ctx.shadowBlur = 24; ctx.lineWidth = 5;
+      ctx.beginPath(); ctx.arc((a + b) / 2, base, Math.max(r, 1), Math.PI, 0); ctx.stroke();
+    }
+    ctx.shadowBlur = 0;
+    ctx.fillStyle = P.marker;
+    for (const v of new Set(lit.flat())) { ctx.beginPath(); ctx.arc(X(v), base, 6, 0, Math.PI * 2); ctx.fill(); }
+    // words: a dark glow behind them keeps them clear of the arcs
+    const locale = LANGS[LANG].locale;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+    ctx.shadowColor = '#000'; ctx.shadowBlur = 18;
+    const fit = (text, weight, size, maxW, f = body) => { let s = size; ctx.font = f(weight, s); while (s > 16 && ctx.measureText(text).width > maxW) { s -= 2; ctx.font = f(weight, s); } return s; };
+    const maxW = W - 160, eyebrow = tr('Christmas').toLocaleUpperCase(locale);
+    if ('letterSpacing' in ctx) ctx.letterSpacing = '6px';
+    ctx.fillStyle = '#3cc2b1';
+    fit(eyebrow, 700, tall ? 40 : 34, maxW);
+    ctx.fillText(eyebrow, W / 2, tall ? 300 : 120);
+    if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
+    // heading: up to three lines, smaller if a word is too long for the card
+    const title = tr('The Word became flesh');
+    let hs = tall ? 132 : 96, lines;
+    for (;;) {
+      ctx.font = head(800, hs);
+      lines = wrapText(ctx, title, maxW);
+      if ((lines.length <= 3 && lines.every(l => ctx.measureText(l).width <= maxW)) || hs <= 40) break;
+      hs -= 4;
+    }
+    ctx.fillStyle = '#fff';
+    let y = tall ? 440 : 220;
+    for (const l of lines) { ctx.fillText(l, W / 2, y); y += Math.round(hs * 1.06); }
+    y -= Math.round(hs * 1.06);
+    ctx.fillStyle = 'rgba(235,235,245,.78)';
+    const sub = tr('Promises made, promises kept');
+    fit(sub, 500, tall ? 46 : 36, maxW);
+    ctx.fillText(sub, W / 2, y + (tall ? 96 : 66));
+    // the references, below the line
+    const refs = CARD_REFS.slice(0, tall ? 6 : 3).map(([a, b]) => [osisToIndex(a), osisToIndex(b)]).filter(([a, b]) => a >= 0 && b >= 0)
+      .map(([a, b]) => `${refLabel(a)} → ${refLabel(b)}`);
+    const rs = Math.min(...refs.map(r => fit(r, 700, tall ? 50 : 40, maxW)));
+    ctx.font = body(700, rs); ctx.fillStyle = '#fff';
+    refs.forEach((r, k) => ctx.fillText(r, W / 2, base + (tall ? 104 : 82) + k * Math.round(rs * 1.4)));
+    ctx.fillStyle = '#3cc2b1'; ctx.font = head(700, tall ? 44 : 34);
+    ctx.fillText('bibleconnections.app', W / 2, H - (tall ? 220 : 56));
+    return new Promise(r => c.toBlob(r, 'image/png'));
+  }
+  async function openChristmasCard() {
+    const d = $('cardDialog');
+    if (!d || !N) return;
+    if (!d.open) d.showModal();
+    track('card/christmas');
+    $('cardStatus').textContent = tr('Making the images…');
+    // the heading font must be ready before it is drawn on the canvas
+    try { await Promise.all([document.fonts.load('800 96px "Bricolage Grotesque"'), document.fonts.load('700 34px "Bricolage Grotesque"')]); } catch { /* system font instead */ }
+    for (const kind of Object.keys(CARD_SIZES)) {
+      const blob = await drawChristmasCard(kind);
+      if (!blob) { $('cardStatus').textContent = tr('Sorry, the image could not be created.'); return; }
+      cardBlobs[kind] = blob;
+      const img = $(kind === 'square' ? 'cardImgSquare' : 'cardImgStory');
+      if (img.src) URL.revokeObjectURL(img.src);
+      img.src = URL.createObjectURL(blob);
+    }
+    $('cardStatus').textContent = '';
+    d.dataset.ready = 'true';
+  }
+  async function saveChristmasCard(kind, share) {
+    const blob = cardBlobs[kind];
+    if (!blob) return;
+    const file = new File([blob], CARD_FILES[kind], { type: 'image/png' });
+    track('card/christmas/' + (share ? 'share' : 'save'), kind);
+    if (share && navigator.canShare && navigator.canShare({ files: [file] })) {
+      try { await navigator.share({ files: [file], title: tr('Christmas') }); return; } catch (e) { if (e && e.name === 'AbortError') return; /* otherwise fall back to download */ }
+    }
+    downloadBlob(blob, file.name);
+    $('cardStatus').textContent = tr('Image saved.');
+  }
+  $('cardDialog').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-card-save], [data-card-share]');
+    if (b) saveChristmasCard(b.dataset.cardSave || b.dataset.cardShare, !!b.dataset.cardShare);
+  });
+  // links to ?card=christmas inside the app open the window without reloading the page
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest('a[data-card]');
+    if (!a || e.ctrlKey || e.metaKey || e.shiftKey || e.button) return;
+    e.preventDefault(); openChristmasCard();
+  });
+
   // ---------- Describe this view (plain-language summary) ----------
   function describeView() {
     const fmt = (n) => n.toLocaleString(LANGS[LANG].locale);
@@ -5679,7 +5819,9 @@
     if (POS) setOrder('bible');
       const p = readURL();
       renderLegend(); updateNav(); applyFilters();
-      if (![...p.keys()].filter(k => !['embed', 'colors', 'motion', 'today', 'lang'].includes(k)).length && !EMBED) { showLanding(); return; }
+      // ?card=christmas opens the Christmas share cards over the welcome page or the map
+      if (p.get('card') === 'christmas') setTimeout(openChristmasCard, 0);
+      if (![...p.keys()].filter(k => !['embed', 'colors', 'motion', 'today', 'lang', 'card'].includes(k)).length && !EMBED) { showLanding(); return; }
       hideLanding();
       const hasDetail = ['journey', 'ref', 'q', 'c', 'path', 'plan', 'person', 'place', 'topic', 'word'].some(k => p.has(k));
       if (!hasDetail) resetView(false);

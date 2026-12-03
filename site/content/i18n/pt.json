@@ -1054,7 +1054,18 @@
     "Done for today. Come back tomorrow for a new question.": "Pronto por hoje. Volte amanhã para uma nova pergunta.",
     "One question a day, the same for everyone. Try it alone or share it with your group.": "Uma pergunta por dia, a mesma para todos. Tente sozinho ou compartilhe com seu grupo.",
     "See the answer": "Ver a resposta",
-    "Start the challenge": "Começar o desafio"
+    "Start the challenge": "Começar o desafio",
+    "Share a Christmas card": "Compartilhe um cartão de Natal",
+    "Ready-made images for social media and church notices: the Bible's arcs with the Christmas connections lit, and the references.": "Imagens prontas para redes sociais e avisos da igreja: os arcos da Bíblia com as conexões do Natal iluminadas, e as referências.",
+    "Christmas card, square: the Bible's arcs with the Christmas connections lit": "Cartão de Natal, quadrado: os arcos da Bíblia com as conexões do Natal iluminadas",
+    "Christmas card, tall: the Bible's arcs with the Christmas connections lit": "Cartão de Natal, vertical: os arcos da Bíblia com as conexões do Natal iluminadas",
+    "Square, for posts": "Quadrado, para publicações",
+    "Tall, for stories": "Vertical, para stories",
+    "(square)": "(quadrado)",
+    "(tall)": "(vertical)",
+    "The Word became flesh": "O Verbo se fez carne",
+    "Promises made, promises kept": "Promessas feitas, promessas cumpridas",
+    "Making the images…": "Criando as imagens…"
   },
   "patterns": {
     "Your best: {n} days in a row": "Sua melhor sequência: {n} dias seguidos",
@@ -1367,7 +1378,10 @@
       "Timeline": "Linha do tempo",
       "Data": "Dados",
       "Open data download": "Download de dados abertos",
-      "Bible Connections is in English, Spanish, Portuguese, French, Korean and Chinese. Native speakers can check the wording or help start a new language.": "O Bible Connections está em inglês, espanhol, português, francês, coreano e chinês. Falantes nativos podem revisar o texto ou ajudar a começar um novo idioma."
+      "Bible Connections is in English, Spanish, Portuguese, French, Korean and Chinese. Native speakers can check the wording or help start a new language.": "O Bible Connections está em inglês, espanhol, português, francês, coreano e chinês. Falantes nativos podem revisar o texto ou ajudar a começar um novo idioma.",
+      "Share a Christmas card": "Compartilhe um cartão de Natal",
+      "Ready-made images for social media and church notices: a square one for posts and a tall one for stories.": "Imagens prontas para redes sociais e avisos da igreja: uma quadrada para publicações e uma vertical para stories.",
+      "Get the Christmas card": "Pegar o cartão de Natal"
     },
     "slides": {
       "Slides": "Slides",

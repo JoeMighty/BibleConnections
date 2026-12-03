@@ -97,6 +97,10 @@
           <p class="share-url"><code>${esc(pageURL)}</code></p>
           <p class="actions"><button type="button" class="btn" id="adventShare">${esc(navigator.share ? t('Share') : t('Copy link'))}</button><button type="button" class="btn tinted" id="adventPrint">${esc(t('Print the plan'))}</button></p>
           <p class="muted" id="adventStatus" role="status"></p></section>
+        ${page === 'advent' || page === 'christmas' ? `<section class="card advent-card no-print" aria-labelledby="cardHead">
+          <h2 id="cardHead" class="card-title">${esc(t('Share a Christmas card'))}</h2>
+          <p>${esc(t('Ready-made images for social media and church notices: a square one for posts and a tall one for stories.'))}</p>
+          <p class="actions"><a class="btn tinted" href="${esc(withLang('./?card=christmas'))}">${esc(t('Get the Christmas card'))}</a></p></section>` : ''}
         ${weeks.map(w => `<section aria-labelledby="w-${slug(w.name)}"><h2 id="w-${slug(w.name)}">${esc(w.name)}</h2><ol class="advent-days" start="${w.days[0] + 1}">${w.days.map(day).join('')}</ol></section>`).join('')}
         <p class="muted church-note">${esc(t('Each day opens two passages on Bible.com and shows how they connect on the map. No Bible translation is stored on this site.'))}</p>
         <p class="no-print">${{

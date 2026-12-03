@@ -1054,7 +1054,18 @@
     "Done for today. Come back tomorrow for a new question.": "今天已完成。明天再来答新题。",
     "One question a day, the same for everyone. Try it alone or share it with your group.": "每天一题，人人相同。可以独自尝试，也可以分享给你的小组。",
     "See the answer": "查看答案",
-    "Start the challenge": "开始挑战"
+    "Start the challenge": "开始挑战",
+    "Share a Christmas card": "分享圣诞卡片",
+    "Ready-made images for social media and church notices: the Bible's arcs with the Christmas connections lit, and the references.": "可直接用于社交媒体和教会通告的图片：圣经的弧线，圣诞的关联被点亮，并附上经文出处。",
+    "Christmas card, square: the Bible's arcs with the Christmas connections lit": "方形圣诞卡片：圣经的弧线，圣诞的关联被点亮",
+    "Christmas card, tall: the Bible's arcs with the Christmas connections lit": "竖版圣诞卡片：圣经的弧线，圣诞的关联被点亮",
+    "Square, for posts": "方形，用于帖子",
+    "Tall, for stories": "竖版，用于快拍",
+    "(square)": "（方形）",
+    "(tall)": "（竖版）",
+    "The Word became flesh": "道成了肉身",
+    "Promises made, promises kept": "许下的应许，都已成就",
+    "Making the images…": "正在生成图片…"
   },
   "patterns": {
     "Your best: {n} days in a row": "最佳纪录：连续 {n} 天",
@@ -1367,7 +1378,10 @@
       "Timeline": "时间线",
       "Data": "数据",
       "Open data download": "开放数据下载",
-      "Bible Connections is in English, Spanish, Portuguese, French, Korean and Chinese. Native speakers can check the wording or help start a new language.": "Bible Connections 提供英文、西班牙文和葡萄牙文等语言版本。母语使用者可以帮忙检查措辞，或协助开启新的语言。"
+      "Bible Connections is in English, Spanish, Portuguese, French, Korean and Chinese. Native speakers can check the wording or help start a new language.": "Bible Connections 提供英文、西班牙文和葡萄牙文等语言版本。母语使用者可以帮忙检查措辞，或协助开启新的语言。",
+      "Share a Christmas card": "分享圣诞卡片",
+      "Ready-made images for social media and church notices: a square one for posts and a tall one for stories.": "可直接用于社交媒体和教会通告的图片：方形的用于帖子，竖版的用于快拍。",
+      "Get the Christmas card": "获取圣诞卡片"
     },
     "slides": {
       "Slides": "幻灯片",

@@ -426,6 +426,27 @@
     </div>
   </dialog>
 
+  <dialog id="cardDialog" class="card-dialog" aria-labelledby="cardTitle">
+    <div class="dialog-inner">
+      <h2 id="cardTitle">Share a Christmas card</h2>
+      <p>Ready-made images for social media and church notices: the Bible's arcs with the Christmas connections lit, and the references.</p>
+      <div class="card-previews">
+        <figure class="card-preview">
+          <img id="cardImgSquare" width="1080" height="1080" alt="Christmas card, square: the Bible's arcs with the Christmas connections lit">
+          <figcaption>Square, for posts</figcaption>
+          <div class="actions"><button type="button" class="btn" data-card-save="square">Save image<span class="sr-only"> (square)</span></button><button type="button" class="btn ghost" data-card-share="square">Share<span class="sr-only"> (square)</span></button></div>
+        </figure>
+        <figure class="card-preview">
+          <img id="cardImgStory" width="1080" height="1920" alt="Christmas card, tall: the Bible's arcs with the Christmas connections lit">
+          <figcaption>Tall, for stories</figcaption>
+          <div class="actions"><button type="button" class="btn" data-card-save="story">Save image<span class="sr-only"> (tall)</span></button><button type="button" class="btn ghost" data-card-share="story">Share<span class="sr-only"> (tall)</span></button></div>
+        </figure>
+      </div>
+      <p class="muted" id="cardStatus" role="status"></p>
+      <form method="dialog"><button class="btn ghost">Close</button></form>
+    </div>
+  </dialog>
+
   <section class="presenter" id="presenter" aria-labelledby="presTitle" hidden>
     <div class="pres-card">
       <p class="pres-meta" id="presMeta"></p>
