@@ -1037,9 +1037,19 @@
     "Stop": "停止",
     "Reading": "阅读",
     "Look": "外观",
-    "This device and your data": "此设备和你的数据"
+    "This device and your data": "此设备和你的数据",
+    "explored": "已探索",
+    "Your progress": "你的进度",
+    "You have explored 1 connection": "你已探索 1 条连接",
+    "Connections you have opened are marked with a check, so you can spot the ones still waiting.": "你打开过的连接会带有勾号，方便你找出还没看过的连接。",
+    "Clear explored marks": "清除已探索标记",
+    "Explored marks cleared.": "已清除已探索标记。"
   },
   "patterns": {
+    "You have explored {n} of {m}": "你已探索 {m} 条中的 {n} 条",
+    "You have explored {n} connections": "你已探索 {n} 条连接",
+    "Your best: {n} days in a row": "最佳纪录：连续 {n} 天",
+    "{n} days in a row": "连续 {n} 天",
     "Showing {a} of {b} connections": "显示 {b} 条连接中的 {a} 条",
     "{a} connections across {b} verses": "{a} 条连接，涉及 {b} 节经文",
     "{n} active": "{n} 项已启用",

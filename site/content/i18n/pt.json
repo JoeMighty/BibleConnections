@@ -1037,9 +1037,19 @@
     "Stop": "Parar",
     "Reading": "Leitura",
     "Look": "Aparência",
-    "This device and your data": "Este aparelho e seus dados"
+    "This device and your data": "Este aparelho e seus dados",
+    "explored": "explorada",
+    "Your progress": "Seu progresso",
+    "You have explored 1 connection": "Você explorou 1 conexão",
+    "Connections you have opened are marked with a check, so you can spot the ones still waiting.": "As conexões que você abriu ficam marcadas, para você ver quais ainda esperam por você.",
+    "Clear explored marks": "Limpar as marcas de exploradas",
+    "Explored marks cleared.": "Marcas de exploradas limpas."
   },
   "patterns": {
+    "You have explored {n} of {m}": "Você explorou {n} de {m}",
+    "You have explored {n} connections": "Você explorou {n} conexões",
+    "Your best: {n} days in a row": "Sua melhor sequência: {n} dias seguidos",
+    "{n} days in a row": "{n} dias seguidos",
     "Showing {a} of {b} connections": "Mostrando {a} de {b} conexões",
     "{a} connections across {b} verses": "{a} conexões em {b} versículos",
     "{n} active": "{n} ativos",

@@ -1037,9 +1037,19 @@
     "Stop": "멈추기",
     "Reading": "읽기",
     "Look": "화면",
-    "This device and your data": "이 기기와 내 데이터"
+    "This device and your data": "이 기기와 내 데이터",
+    "explored": "살펴봄",
+    "Your progress": "나의 진행 상황",
+    "You have explored 1 connection": "연결 1개를 살펴봤어요",
+    "Connections you have opened are marked with a check, so you can spot the ones still waiting.": "열어 본 연결에는 체크 표시가 붙어서, 아직 살펴보지 않은 연결을 쉽게 찾을 수 있어요.",
+    "Clear explored marks": "살펴본 표시 지우기",
+    "Explored marks cleared.": "살펴본 표시를 지웠어요."
   },
   "patterns": {
+    "You have explored {n} of {m}": "{m}개 중 {n}개를 살펴봤어요",
+    "You have explored {n} connections": "연결 {n}개를 살펴봤어요",
+    "Your best: {n} days in a row": "최고 기록: {n}일 연속",
+    "{n} days in a row": "{n}일 연속",
     "Showing {a} of {b} connections": "연결 {b}개 중 {a}개 표시",
     "{a} connections across {b} verses": "구절 {b}개에 걸친 연결 {a}개",
     "{n} active": "{n}개 적용됨",

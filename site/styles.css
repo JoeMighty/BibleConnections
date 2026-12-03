@@ -350,6 +350,11 @@ input.switch:checked::after { transform: translateX(20px); }
 .conn-item .dot { width: 10px; height: 10px; border-radius: 50%; flex: none; }
 .conn-item .label { flex: 1; min-width: 0; }
 .conn-item .votes { color: var(--muted); font-size: var(--t-footnote); white-space: nowrap; }
+/* explored: a hollow dot and a small check; the label keeps its full contrast */
+.conn-item .seen-mark { display: inline-flex; align-items: center; color: var(--muted); }
+.explored-count, .explored-total { display: flex; align-items: center; gap: 6px; }
+.explored-count .i, .explored-total .i { color: var(--muted); }
+.streak { font-weight: 600; }
 .note-dot { font-size: var(--t-caption); font-weight: 600; color: var(--link); background: var(--accent-soft); border-radius: 8px; padding: 1px 8px; }
 .verse-list { columns: 2 150px; column-gap: 16px; }
 .verse-list li { break-inside: avoid; display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; }

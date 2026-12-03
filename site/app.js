@@ -1310,9 +1310,32 @@
       ? `<li><span aria-current="step">${esc(t.label)}</span></li>`
       : `<li><button type="button" class="link-btn" data-goto-trail="${esc(t.url)}">${esc(t.label)}</button></li>`).join('')}</ol></nav>`;
   }
+  // ---------- Explored: the connections opened on this device are marked, so the ones still waiting stand out ----------
+  // keyed by the two references rather than the index, which changes when the data is updated
+  const EXPLORED_MAX = 5000;
+  let exploredSet = null;
+  const exploredKey = (i) => `${toOsis(F[i])}~${toOsis(T[i])}`;
+  const getExplored = () => (exploredSet || (exploredSet = new Set((store.get('explored', []) || []).filter(x => typeof x === 'string'))));
+  const isExplored = (i) => getExplored().has(exploredKey(i));
+  function markExplored(i) {
+    const set = getExplored(), k = exploredKey(i);
+    if (set.has(k)) return;
+    set.add(k);
+    let list = [...set];
+    if (list.length > EXPLORED_MAX) { list = list.slice(-EXPLORED_MAX); exploredSet = new Set(list); }
+    store.set('explored', list);
+  }
+  const exploredIn = (list) => { if (!getExplored().size) return 0; let n = 0; for (const i of list) if (isExplored(i)) n++; return n; };
+  function exploredCountHTML(list) {
+    const n = exploredIn(list);
+    if (!n) return '';
+    const fmt = (x) => x.toLocaleString(LANGS[LANG].locale);
+    return `<p class="hint explored-count">${ICON('check')} ${esc(tr(`You have explored ${fmt(n)} of ${fmt(list.length)}`))}</p>`;
+  }
   function selectRef(i, opts = {}) {
     state.mode = 'explore'; state.journey = null; updateNav();
     state.selected = i;
+    markExplored(i);
     startTrace(i);
     syncURL(true);
     addTrail(state.focus && state.focus.kind !== 'words' ? otherSideLabel(i) : `${refLabel(F[i])} ↔ ${refLabel(T[i], E[i])}`);
@@ -1423,9 +1446,12 @@
     const cur = i === state.selected ? ' aria-current="true"' : '';
     const label = otherSide ? otherSideLabel(i) : `${refLabel(F[i])} ↔ ${refLabel(T[i], E[i])}`;
     const note = hasNote[i] ? '<span class="note-dot">note</span>' : '';
-    return `<li><button type="button" class="conn-item" data-ref="${i}"${cur}>
-      <span class="dot" style="background:${colorOf(i)}" aria-hidden="true"></span>
-      <span class="label">${esc(label)}</span>${note}<span class="votes">${V[i]} votes</span></button></li>`;
+    // an explored connection has a hollow dot and a check, with the word for screen readers
+    const seen = isExplored(i);
+    const mark = seen ? `<span class="seen-mark">${ICON('check')}<span class="sr-only">${esc(tr('explored'))}</span></span>` : '';
+    return `<li><button type="button" class="conn-item${seen ? ' explored' : ''}" data-ref="${i}"${cur}>
+      <span class="dot" style="${seen ? `box-shadow:inset 0 0 0 2px ${colorOf(i)}` : `background:${colorOf(i)}`}" aria-hidden="true"></span>
+      <span class="label">${esc(label)}</span>${note}${mark}<span class="votes">${V[i]} votes</span></button></li>`;
   }
   function otherSideLabel(i) {
     const f = state.focus;
@@ -1563,7 +1589,7 @@
         }
         html += '</ul>';
         if (vs < f.verses.length) html += `<div class="actions"><button type="button" class="btn ghost small" data-action="moreVerses">Show more verses (${(f.verses.length - vs).toLocaleString(LANGS[LANG].locale)} left)</button></div>`;
-        html += `<h3>Connections</h3>` + listHTML(focusList, true);
+        html += `<h3>Connections</h3>` + exploredCountHTML(focusList) + listHTML(focusList, true);
       } else {
         const single = f.kind === 'verse' && f.end - f.start === 1;
         if (f.kind === 'verse') html += refCard(f.start, f.end - 1, pal.focus, { title: !single });
@@ -1572,7 +1598,7 @@
           html += `<div class="actions">${ext(bibleUrl(f.start, f.start, true), `Read ${esc(label)} in ${esc(vLabel(settings.version))}`, 'btn small')}${listenBtn(f.start)}${second() ? ext(bibleUrl(f.start, f.start, true, second()), `Read ${esc(label)} in ${esc(vLabel(second()))}`, 'btn ghost small') + listenBtn(f.start, second()) : ''}</div>`;
         }
         // one line about the connections, the actions as icons, then the connections themselves
-        html += `<p class="summary plain">${esc(describeView())}</p>`
+        html += `<p class="summary plain">${esc(describeView())}</p>` + exploredCountHTML(focusList)
           + shareButtons(menuItem('data-action="zoomFocus"', `Zoom to ${esc(rangeLabel(f))}`)
             + (f.kind !== 'book' ? menuItem(`data-action="focusBook" data-b="${f.book}"`, 'Whole book') : '')
             + menuItem('data-action="clear"', 'Clear'));
@@ -2071,6 +2097,13 @@
       ['data-action="mode" data-mode="plans"', 'Reading plans', plans ? 'Your progress is saved on this device.' : '', plans || ''],
       ['data-action="backup"', 'Back up everything', 'Notes, saved items, collections, plan progress and settings in one file.', ''],
     ]);
+    const explored = getExplored().size, streak = streakHTML();
+    if (explored || streak) {
+      html += `<h3>${esc(tr('Your progress'))}</h3>${streak}`;
+      if (explored) html += `<p class="explored-total">${ICON('check')} ${esc(tr(explored === 1 ? 'You have explored 1 connection' : `You have explored ${explored.toLocaleString(LANGS[LANG].locale)} connections`))}</p>
+        <p class="hint">${esc(tr('Connections you have opened are marked with a check, so you can spot the ones still waiting.'))}</p>
+        <div class="actions tight"><button type="button" class="btn ghost small" data-action="clearExplored">${esc(tr('Clear explored marks'))}</button></div>`;
+    }
     const sr = savedRecentHTML();
     html += sr || `<p class="hint">${esc(tr('Tap Save on any verse, connection or journey to keep it here. Everything stays on this device.'))}</p>`;
     return ['Library', html];
@@ -2299,9 +2332,41 @@
     const p = all[id] || { done: [] };
     p.done = done ? [...new Set([...p.done, day])] : p.done.filter(d => d !== day);
     all[id] = p; store.set('plans', all);
+    if (done) logPlanDay();
+  }
+  // ---------- Reading streaks: days in a row with at least one plan day marked complete (local dates) ----------
+  const ymd = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const fromYmd = (s) => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d, 12); };
+  const isYmd = (x) => typeof x === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(x);
+  const planDayLog = () => (store.get('planDays', []) || []).filter(isYmd);
+  function logPlanDay() {
+    const t = ymd(today()), log = planDayLog();
+    if (log.includes(t)) return;
+    store.set('planDays', [...log, t].sort().slice(-1000));
+  }
+  function readingStreak() {
+    const days = new Set(planDayLog());
+    let best = 0, run = 0, prev = null;
+    for (const s of [...days].sort()) {
+      const d = fromYmd(s);
+      run = prev && dayDiff(prev, d) === 1 ? run + 1 : 1;
+      best = Math.max(best, run); prev = d;
+    }
+    // the streak is still going if a day was completed today or yesterday: today's reading may not have happened yet
+    const d = today();
+    if (!days.has(ymd(d))) d.setDate(d.getDate() - 1);
+    let current = 0;
+    while (days.has(ymd(d))) { current++; d.setDate(d.getDate() - 1); }
+    return { current, best };
+  }
+  // gentle: the streak while it lasts, else the best one (when asked for), never a warning about a broken one
+  function streakHTML({ best = true } = {}) {
+    const s = readingStreak(), fmt = (x) => x.toLocaleString(LANGS[LANG].locale);
+    const text = s.current >= 2 ? `${fmt(s.current)} days in a row` : best && s.best >= 2 ? `Your best: ${fmt(s.best)} days in a row` : '';
+    return text ? `<p class="streak">${esc(tr(text))}</p>` : '';
   }
   function plansHTML() {
-    let html = '<p>Short daily readings that follow the connections. Your progress is saved on this device.</p><ul class="journey-list">';
+    let html = '<p>Short daily readings that follow the connections. Your progress is saved on this device.</p>' + streakHTML() + '<ul class="journey-list">';
     for (const plan of PLANS) {
       const days = planDays(plan), done = planProgress(plan.id).done.length;
       const sd = seasonDay(plan);
@@ -2342,7 +2407,7 @@
     }
     const isDone = done.has(d);
     html = `<div id="planText">${html}</div>${speakBtn('#planText')}`;
-    html += `<div class="actions"><button type="button" class="btn${isDone ? ' ghost' : ''}" data-action="planDone" aria-pressed="${isDone}">${isDone ? '✓ Day complete' : 'Mark day complete'}</button></div>
+    html += `<div class="actions"><button type="button" class="btn${isDone ? ' ghost' : ''}" data-action="planDone" aria-pressed="${isDone}">${isDone ? '✓ Day complete' : 'Mark day complete'}</button></div>${streakHTML({ best: false })}
       <div class="actions nav-row">
         <button type="button" class="btn ghost" data-action="planDay" data-day="${d - 1}" ${d === 0 ? 'disabled' : ''}>Previous day</button>
         <button type="button" class="btn ghost" data-action="planDay" data-day="${d + 1}" ${d === days.length - 1 ? 'disabled' : ''}>Next day</button>
@@ -3562,7 +3627,7 @@
 
 
   // ---------- Back up and restore everything kept on this device ----------
-  const BACKUP_KEYS = ['notes', 'saved', 'recent', 'collections', 'plans', 'game', 'appearance', 'contrast', 'kids', 'textsize', 'readable', 'version', 'version2', 'lang', 'hiddenLinks'];
+  const BACKUP_KEYS = ['notes', 'saved', 'recent', 'collections', 'plans', 'game', 'appearance', 'contrast', 'kids', 'textsize', 'readable', 'version', 'version2', 'lang', 'hiddenLinks', 'explored', 'planDays'];
   $('backupBtn').addEventListener('click', () => {
     const data = {};
     for (const k of BACKUP_KEYS) { const v = store.get(k, undefined); if (v !== undefined) data[k] = v; }
@@ -3596,6 +3661,15 @@
       store.set('plans', cur);
     }
     if (data.game && typeof data.game === 'object') store.set('game', data.game);
+    if (Array.isArray(data.explored)) {
+      const cur = store.get('explored', []), have = new Set(cur);
+      for (const x of data.explored) if (typeof x === 'string' && /^[^~]+~[^~]+$/.test(x) && !have.has(x)) { cur.push(x); have.add(x); n++; }
+      store.set('explored', cur.slice(-EXPLORED_MAX)); exploredSet = null;
+    }
+    if (Array.isArray(data.planDays)) {
+      const days = new Set([...planDayLog(), ...data.planDays.filter(isYmd)]);
+      store.set('planDays', [...days].sort().slice(-1000));
+    }
     if (Array.isArray(data.hiddenLinks)) {
       const cur = myHidden(), seen = new Set(cur.map(x => x.join('_')));
       for (const x of data.hiddenLinks) if (Array.isArray(x) && x.length === 2 && osisToIndex(String(x[0])) >= 0 && osisToIndex(String(x[1])) >= 0 && !seen.has(x.join('_'))) { cur.push([String(x[0]), String(x[1])]); seen.add(x.join('_')); n++; }
@@ -4585,6 +4659,12 @@
     else if (a === 'openAbout') { $('aboutBtn').dispatchEvent(new MouseEvent('click')); }
     else if (a === 'openPlan') { openPlan(btn.dataset.plan, +btn.dataset.day); track('plan/' + btn.dataset.plan); focusPanelHeading(); }
     else if (a === 'planDay') { openPlan(state.plan.id, +btn.dataset.day); focusPanelHeading(); }
+    else if (a === 'clearExplored') {
+      const kept = store.get('explored', []);
+      store.set('explored', []); exploredSet = null;
+      renderPanel(); focusPanelHeading();
+      offerUndo('Explored marks cleared.', () => { store.set('explored', kept); exploredSet = null; renderPanel(); });
+    }
     else if (a === 'planDone') {
       const done = btn.getAttribute('aria-pressed') !== 'true';
       setPlanDone(state.plan.id, state.plan.day, done);
