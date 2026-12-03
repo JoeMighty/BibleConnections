@@ -9,8 +9,8 @@ authors:
 repository-code: "https://github.com/JoeMighty/BibleConnections"
 url: "https://bibleconnections.app/"
 license: Apache-2.0
-version: 0.29.0
-date-released: 2026-11-28
+version: 0.30.0
+date-released: 2026-12-03
 keywords:
   - bible
   - cross references

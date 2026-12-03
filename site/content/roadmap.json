@@ -193,6 +193,39 @@
   ],
   "shipped": [
     {
+      "version": "0.30.0",
+      "items": [
+        "Christmas share cards for posts and stories",
+        "See what you have explored, and reading streaks",
+        "A daily challenge, the same for everyone"
+      ],
+      "items_es": [
+        "Tarjetas de Navidad para publicaciones e historias",
+        "Ve lo que ya exploraste, y rachas de lectura",
+        "Un reto diario, el mismo para todos"
+      ],
+      "items_pt": [
+        "Cartões de Natal para publicações e stories",
+        "Veja o que você já explorou, e sequências de leitura",
+        "Um desafio diário, o mesmo para todos"
+      ],
+      "items_fr": [
+        "Cartes de Noël pour les publications et les stories",
+        "Vois ce que tu as déjà exploré, et séries de lecture",
+        "Un défi quotidien, le même pour tous"
+      ],
+      "items_ko": [
+        "게시물과 스토리용 성탄 카드",
+        "내가 살펴본 연결 표시와 읽기 연속 기록",
+        "모두에게 같은 매일 도전"
+      ],
+      "items_zh": [
+        "适合帖子和快拍的圣诞卡片",
+        "查看已探索的连接，以及连续读经天数",
+        "每日挑战，人人同一题"
+      ]
+    },
+    {
       "version": "0.29.0",
       "items": [
         "Simpler settings: Reading, Look and Accessibility"
