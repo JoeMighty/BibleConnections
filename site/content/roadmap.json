@@ -76,48 +76,6 @@
           "text_ko": "교회력을 따르는 교회를 위해, 주일마다 성서일과 본문과 그 연결을 보여 줘요.",
           "title_zh": "主日读经",
           "text_zh": "每个主日的经课读经及其连接，供遵循教会年历的教会使用。"
-        },
-        {
-          "title": "See what you have explored",
-          "title_es": "Ve lo que ya exploraste",
-          "title_pt": "Veja o que você já explorou",
-          "text": "Connections you have opened are marked, so you can spot the ones still waiting for you. Kept on your device only.",
-          "text_es": "Las conexiones que ya abriste quedan marcadas, para que veas las que aún te esperan. Solo se guarda en tu dispositivo.",
-          "text_pt": "As conexões que você já abriu ficam marcadas, para você ver as que ainda esperam por você. Fica salvo só no seu aparelho.",
-          "title_fr": "Voir ce que tu as exploré",
-          "text_fr": "Les connexions que tu as ouvertes sont marquées, pour repérer celles qui t’attendent encore. Gardé uniquement sur ton appareil.",
-          "title_ko": "내가 탐험한 것 보기",
-          "text_ko": "열어 본 연결에 표시가 되어, 아직 기다리고 있는 연결을 쉽게 찾을 수 있어요. 내 기기에만 저장돼요.",
-          "title_zh": "查看你探索过的内容",
-          "text_zh": "你打开过的连接会被标记出来，方便你发现还没看过的。只保存在你的设备上。"
-        },
-        {
-          "title": "Reading streaks",
-          "title_es": "Rachas de lectura",
-          "title_pt": "Sequências de leitura",
-          "text": "A gentle count of the days in a row you have kept a reading plan going, stored on your device.",
-          "text_es": "Un conteo sencillo de los días seguidos que has mantenido un plan de lectura, guardado en tu dispositivo.",
-          "text_pt": "Uma contagem simples dos dias seguidos em que você manteve um plano de leitura, salva no seu aparelho.",
-          "title_fr": "Séries de lecture",
-          "text_fr": "Un compte discret des jours d’affilée où tu as suivi un plan de lecture, enregistré sur ton appareil.",
-          "title_ko": "연속 읽기 기록",
-          "text_ko": "읽기 계획을 며칠 연속으로 이어 왔는지 부담 없이 세어 주며, 내 기기에 저장돼요.",
-          "title_zh": "连续读经天数",
-          "text_zh": "温和地记录你连续坚持读经计划的天数，保存在你的设备上。"
-        },
-        {
-          "title": "A daily challenge",
-          "title_es": "Un reto diario",
-          "title_pt": "Um desafio diário",
-          "text": "One “Guess the connection” question a day, the same for everyone, to try on your own or share with your group.",
-          "text_es": "Una pregunta de “Adivina la conexión” al día, la misma para todos, para hacerla solo o compartirla con tu grupo.",
-          "text_pt": "Uma pergunta de “Adivinhe a conexão” por dia, a mesma para todos, para fazer sozinho ou compartilhar com seu grupo.",
-          "title_fr": "Un défi quotidien",
-          "text_fr": "Une question « Devine le lien » par jour, la même pour tout le monde, à essayer seul ou à partager avec ton groupe.",
-          "title_ko": "매일 도전",
-          "text_ko": "하루에 하나씩, 모두에게 같은 “연결 맞히기” 문제예요. 혼자 풀거나 그룹과 나눠 보세요.",
-          "title_zh": "每日挑战",
-          "text_zh": "每天一道“猜猜连接”题目，每个人都一样，可以自己作答或与小组分享。"
         }
       ],
       "when_fr": "Prochainement",

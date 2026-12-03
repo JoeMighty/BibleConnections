@@ -5,6 +5,12 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versio
 
 ## [Unreleased]
 
+### Added
+- **Christmas share cards:** a square image (1080 x 1080) for posts and a tall one (1080 x 1920) for stories, with the whole Bible's arcs and the Christmas promises and fulfilments lit up, references only and the site address. Save or share them from the app (`?card=christmas`), the Advent and Christmas pages, and the welcome page in season. In all six languages.
+- **See what you have explored:** connections you have opened are marked in every list, a verse shows "You have explored 5 of 72", and the Library shows your total, with a way to clear it. Kept on your device and included in backups.
+- **Reading streaks:** reading plans and the Library show how many days in a row you have completed a plan day, gently, and never as a warning.
+- **A daily challenge:** one "Guess the connection" question a day, the same for everyone, with one try, the answer and its note afterwards, and a Share button that does not give the answer away (`?daily`). On the welcome page and under Journeys.
+
 ## [0.29.0] - 2026-11-28 - Settled In
 
 ### Added
